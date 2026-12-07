@@ -7,10 +7,9 @@
   "scripts": {
     "build": "nest build",
     "check:pdf-runtime": "node scripts/check-pdf-runtime.cjs",
-    "start": "npm run start:railway",
+    "start": "node dist/src/main",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/src/main",
-    "start:railway": "prisma db push && prisma db seed && node dist/src/main",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "ts-node prisma/seed.ts",

@@ -56,6 +56,52 @@ body {
   }
 }
 
+.payroll-pdf-source {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 794px;
+  background: #fff;
+  padding: 24px;
+}
+
+.payroll-slip {
+  break-after: page;
+  color: #1e293b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.payroll-slip h1,
+.payroll-slip h2,
+.payroll-slip h3 {
+  color: #1b2e4b;
+}
+
+.payroll-slip h1 {
+  font-size: 22px;
+}
+
+.payroll-slip h2 {
+  font-size: 18px;
+}
+
+.payroll-slip h3 {
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.payroll-slip p {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 5px 0;
+}
+
+.payroll-slip .strong {
+  font-weight: 700;
+}
+
 /* Document sheet look (screen) */
 .doc-sheet {
   box-sizing: border-box;

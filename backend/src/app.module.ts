@@ -13,6 +13,7 @@ import { DeliveryNotesModule } from './modules/delivery-notes/delivery-notes.mod
 import { ReceiptsModule } from './modules/receipts/receipts.module';
 import { WorkOrdersModule } from './modules/work-orders/work-orders.module';
 import { PdfModule } from './common/pdf/pdf.module';
+import { PayrollModule } from './modules/payroll/payroll.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { PdfModule } from './common/pdf/pdf.module';
     DeliveryNotesModule,
     ReceiptsModule,
     WorkOrdersModule,
+    PayrollModule,
     PdfModule,
   ],
   controllers: [AppController],

@@ -1,5 +1,5 @@
 // ---------------- Shared enums (string literals mirror backend) ----------------
-export type Role = 'ADMIN' | 'FINANCE' | 'SALES' | 'PROCUREMENT' | 'WAREHOUSE';
+export type Role = 'ADMIN' | 'FINANCE' | 'SALES' | 'PROCUREMENT' | 'WAREHOUSE' | 'HR';
 
 export type InvoiceStatus = 'DRAFT' | 'SENT' | 'PAID' | 'OVERDUE' | 'CANCELLED';
 export type PurchaseOrderStatus = 'DRAFT' | 'SENT' | 'APPROVED' | 'RECEIVED' | 'CANCELLED';

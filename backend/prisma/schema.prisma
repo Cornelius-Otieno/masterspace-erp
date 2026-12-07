@@ -291,3 +291,119 @@ model WorkOrderTask {
   assignedTo     String?
   estimatedHours Float     @default(0)
 }
+
+model Employee {
+  id              String   @id @default(uuid())
+  employeeNumber  String   @unique
+  firstName       String
+  lastName        String
+  email           String?
+  phone           String?
+  address         String?
+  dateOfBirth     DateTime?
+  employmentType  String
+  kraPin          String?
+  nssfNumber      String?
+  shaNumber       String?
+  paymentMethod   String
+  bankName        String?
+  bankAccount     String?
+  mpesaNumber     String?
+  basicPay        Float    @default(0)
+  allowancesJson  String   @default("[]")
+  deductionsJson  String   @default("[]")
+  active          Boolean  @default(true)
+  hireDate        DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  payrollLines PayrollLine[]
+
+  @@index([active])
+  @@index([lastName, firstName])
+}
+
+model PayrollTaxConfig {
+  id          String   @id @default(uuid())
+  effectiveFrom DateTime @unique
+  rulesJson   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PayrollRun {
+  id                String   @id @default(uuid())
+  period            String   @unique
+  workingDays       Int
+  cutOffDate        DateTime?
+  status            String   @default("DRAFT")
+  employeeCount     Int      @default(0)
+  grossTotal        Float    @default(0)
+  deductionsTotal   Float    @default(0)
+  netTotal          Float    @default(0)
+  statutoryTotal    Float    @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  lines PayrollLine[]
+  journalEntry PayrollJournalEntry?
+}
+
+model PayrollLine {
+  id                  String   @id @default(uuid())
+  payrollRunId        String
+  payrollRun          PayrollRun @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  employeeId          String
+  employee            Employee @relation(fields: [employeeId], references: [id])
+  employeeName        String
+  employeeNumber      String
+  basicPay            Float
+  allowancesJson      String   @default("[]")
+  overtimeBonus       Float    @default(0)
+  unpaidLeaveDays     Float    @default(0)
+  grossPay            Float    @default(0)
+  taxablePay          Float    @default(0)
+  nssf                Float    @default(0)
+  sha                 Float    @default(0)
+  housingLevy         Float    @default(0)
+  paye                Float    @default(0)
+  otherDeductionsJson String   @default("[]")
+  otherDeductions     Float    @default(0)
+  netPay              Float    @default(0)
+  employerNssf        Float    @default(0)
+  employerHousingLevy Float    @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([payrollRunId, employeeId])
+}
+
+model PayrollAdjustmentLog {
+  id           String   @id @default(uuid())
+  payrollRunId String
+  lineId       String
+  changesJson  String
+  actorId      String?
+  createdAt    DateTime @default(now())
+
+  @@index([payrollRunId, createdAt])
+  @@index([lineId])
+}
+
+model PayrollJournalEntry {
+  id                       String   @id @default(uuid())
+  payrollRunId             String   @unique
+  payrollRun               PayrollRun @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  period                   String
+  wagesExpense             Float
+  employerContributions    Float
+  netPayable               Float
+  payePayable              Float
+  nssfPayable              Float
+  shaPayable               Float
+  housingLevyPayable       Float
+  otherDeductionsPayable   Float
+  debitTotal               Float
+  creditTotal              Float
+  postedAt                 DateTime @default(now())
+}

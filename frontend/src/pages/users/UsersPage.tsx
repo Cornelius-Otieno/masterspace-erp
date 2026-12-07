@@ -5,7 +5,7 @@ import { Card, Field, GhostButton, PrimaryButton, Select, TextInput } from '@/co
 import { PageHeader } from '@/components/ui/PageHeader';
 import type { Role, User } from '@/types';
 
-const roles: Role[] = ['ADMIN', 'FINANCE', 'SALES', 'PROCUREMENT', 'WAREHOUSE'];
+const roles: Role[] = ['ADMIN', 'FINANCE', 'HR', 'SALES', 'PROCUREMENT', 'WAREHOUSE'];
 const temporaryPassword = 'Masterspace@2026';
 
 type UserForm = { name: string; email: string; username: string; role: Role; active: boolean; password: string };

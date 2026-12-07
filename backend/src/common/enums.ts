@@ -9,6 +9,7 @@ export enum Role {
   SALES = 'SALES',
   PROCUREMENT = 'PROCUREMENT',
   WAREHOUSE = 'WAREHOUSE',
+  HR = 'HR',
 }
 
 export enum InvoiceStatus {

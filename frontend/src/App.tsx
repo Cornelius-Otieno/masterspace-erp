@@ -37,6 +37,8 @@ import SuppliersListPage from '@/pages/suppliers/SuppliersListPage';
 import SupplierFormPage from '@/pages/suppliers/SupplierFormPage';
 import SettingsPage from '@/pages/settings/SettingsPage';
 import UsersPage from '@/pages/users/UsersPage';
+import EmployeesPage from '@/pages/employees/EmployeesPage';
+import PayrollPage from '@/pages/payroll/PayrollPage';
 
 function Protected({ children }: { children: JSX.Element }) {
   const { user, loading } = useAuth();
@@ -106,6 +108,8 @@ export default function App() {
 
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/users" element={<UsersPage />} />
+        <Route path="/employees" element={<EmployeesPage />} />
+        <Route path="/payroll" element={<PayrollPage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

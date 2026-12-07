@@ -28,8 +28,9 @@ masterspace-erp/
 
 ## Features
 
-- **Authentication & roles** — JWT login with 5 roles: `ADMIN`, `FINANCE`, `SALES`,
-  `PROCUREMENT`, `WAREHOUSE`. User management is Admin-only.
+- **Authentication & roles** — JWT login with 6 roles: `ADMIN`, `FINANCE`, `HR`,
+  `SALES`, `PROCUREMENT`, `WAREHOUSE`. User management is Admin-only; payroll is
+  restricted to Admin, Finance, and HR.
 - **Six document modules**, each with list / create / edit / view / delete, status
   workflow, search and filtering:
   - **Invoice** (`INV`) — tax invoice with per-line VAT, totals & amount-in-words.
@@ -39,6 +40,10 @@ masterspace-erp/
   - **Receipt** (`RCT`) — payment receipts (optionally linked to an invoice).
   - **Work Order** (`WOR`) — site work orders with task assignments.
 - **Clients & Suppliers** master data (CRUD).
+- **HR & Payroll** — employee profiles and compensation, effective-dated statutory
+  rules, monthly payroll calculations, approval/lock/payment workflow, payslip PDFs,
+  bank/M-Pesa CSV exports, statutory CSV schedules, and a balanced payroll journal
+  created on approval.
 - **Dashboard** with per-document counts and value totals.
 - **Automatic document numbering** in the format `XXXNNNN-DDMMYY`
   (e.g. `INV0034-310826`). Counters are generated atomically per prefix.
@@ -46,6 +51,13 @@ masterspace-erp/
   to print/save it via the browser. Company details, KRA PIN and bank details are baked
   into every template.
 - **Multi-currency** display (KES default, USD supported).
+
+Payroll statutory rates, NSSF limits, PAYE bands, relief, and allowable deductions
+must be configured by Finance/HR for an effective month before a payroll run can be
+calculated. The application does not ship assumed legal rates. Payroll email actions
+open a mail-client draft; they do not send mail or attach payslips. CSV return files
+are generated from payroll data and should be checked against the receiving
+authority's current upload template.
 
 ---
 
@@ -72,29 +84,48 @@ npm run start:dev             # dev server with watch → http://localhost:3000/
 
 The API is served under the `/api` prefix. Health check: `GET /api/health`.
 
-### Production deployment (Ubuntu)
+### Production deployment (Contabo Ubuntu server)
 
-Use the committed lockfiles and explicitly install Puppeteer's matching Chrome
-before restarting the API. This catches missing browser downloads and shared
-system dependencies before users try to generate documents.
+The application is hosted on a Contabo server. The following example uses
+Nginx to serve the frontend and proxy `/api` requests to the NestJS backend,
+with PM2 keeping the API process running. Adjust the domain, paths, and
+database connection to match the server.
 
 ```bash
-cd backend
+sudo apt-get update
+sudo apt-get install -y nginx unzip
+# Install the supported Node.js LTS release and PM2 using your approved method.
+npm install --global pm2
+
+cd /path/to/masterspace-erp/backend
 npm ci
 npx prisma generate
-apt-get update && apt-get install -y unzip
 npx puppeteer browsers install chrome --install-deps
 npm run build
 npm run check:pdf-runtime
 npx prisma migrate deploy
+
+cd ../frontend
+npm ci
+VITE_API_URL=https://erp.masterspace.co.ke/api npm run build
+sudo mkdir -p /var/www/erp.masterspace.co.ke
+sudo cp -r dist/. /var/www/erp.masterspace.co.ke/
+
+cd ../backend
+pm2 start npm --name masterspace-erp-api -- start
+pm2 save
+pm2 startup
 ```
 
-Set `PDF_APP_URL` to the public frontend origin (without `/api`) and
-`DATABASE_URL` to the intended PostgreSQL database. Build the frontend with its
-production `VITE_API_URL`, then restart the API with PM2 and save its process
-list. Verify `GET /api/health` and generate a real document PDF before calling
-the deployment complete. Do not run the seed script when deploying over a
-restored database.
+Configure the backend `.env` with the production `DATABASE_URL`, a strong
+`JWT_SECRET`, `CORS_ORIGIN=https://erp.masterspace.co.ke`, and
+`PDF_APP_URL=https://erp.masterspace.co.ke`. Set up an Nginx server block for
+`erp.masterspace.co.ke` that serves `/var/www/erp.masterspace.co.ke` with
+`try_files $uri $uri/ /index.html`, and proxies `/api/` to
+`http://127.0.0.1:3000/api/`. Enable HTTPS for the domain. Back up the database
+before applying migrations. Do not run the seed script against a production
+database. After deployment, verify `https://erp.masterspace.co.ke`,
+`https://erp.masterspace.co.ke/api/health`, and document PDF generation.
 
 ### 2. Frontend (SPA)
 
@@ -170,6 +201,8 @@ require a `Bearer` JWT.
 | CRUD   | `/clients`                    | Clients                         |
 | CRUD   | `/suppliers`                  | Suppliers                       |
 | CRUD   | `/users`                      | Users (Admin only)              |
+| CRUD   | `/employees`                  | Employee profiles (Admin, Finance, HR) |
+| GET/POST/PATCH | `/payroll/rules`, `/payroll/runs` | Statutory configuration and payroll processing (Admin, Finance, HR) |
 
 Each document collection supports `?page=`, `?limit=`, `?search=` and `?status=`
 query params on the list endpoint, plus `PATCH /:id/status` to change status.
